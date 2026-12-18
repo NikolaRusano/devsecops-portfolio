@@ -1,0 +1,23 @@
+stages:
+ - security
+ - build
+
+secret_scan:
+ stage: security
+ image:
+   name: zricethezav/gitleaks:latest
+   entrypoint: [""]
+ script:
+  - gitleaks detect --source . --no-git --verbose --exit-code 1
+
+sast_scan:
+ stage: security
+ image: semgrep/semgrep:latest
+ script:
+  - semgrep scan --config=auto --error
+
+build_app:
+ stage: build
+ image: alpine:latest
+ script:
+  - echo "Security gates passed! Building application ..."
